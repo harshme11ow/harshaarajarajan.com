@@ -32,7 +32,7 @@ const path = Astro.url.pathname;
           <span class="brand-mark" aria-hidden="true">H<span>/</span>R</span>
           HARSHAA'S ORIGINALS
         </span>
-        <span><a href="/connect">LET'S CONNECT ↗</a></span>
+        {path !== '/' && <span><a href="/connect">LET'S CONNECT ↗</a></span>}
       </footer>
     </div>
     <div class="route-arc" aria-hidden="true"></div>

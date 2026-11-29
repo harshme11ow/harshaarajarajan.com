@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PhoneScene from '../components/PhoneScene.jsx';
 import { site } from '../data/site.js';
 
 const profileHandle = (url) => `@${url.split('/').filter(Boolean).at(-1)}`;
@@ -11,6 +12,166 @@ const contacts = [
 ];
 ---
 <BaseLayout title="Connect — Harshaa's Originals">
-  <main class="wrap page-main"><div class="page-heading enter"><h1>Let's connect<span class="period">.</span></h1><p>I'm always interested in good questions, ambitious engineering projects, and conversations with people who like making things.</p></div><div class="connect-layout"><div class="connect-intro"><span class="eyebrow">CURRENT STATUS</span><div class="connect-status"><span class="status-led"></span> OPEN TO CONVERSATION</div><p>Email is the best way to reach me directly.</p></div><div class="contact-list">{contacts.map((contact, i) => contact.href ? <a href={contact.href} class="contact-row" target={contact.href.startsWith('mailto:') ? undefined : '_blank'} rel={contact.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}><span class="contact-no">0{i+1}</span><div><strong>{contact.label}</strong><p>{contact.value}</p></div><span>↗</span></a> : <div class="contact-row contact-disabled"><span class="contact-no">0{i+1}</span><div><strong>{contact.label}</strong><p>{contact.value} · Add link in site.js</p></div><span>—</span></div>)}</div></div>
+  <main class="wrap page-main">
+    <section class="connect-hero" aria-labelledby="connect-title">
+      <div class="page-heading enter">
+        <h1 id="connect-title">Let's connect<span class="period">.</span></h1>
+        <p>I'm always interested in good questions, ambitious engineering projects, and conversations with people who like making things.</p>
+      </div>
+      <div class="connect-phone enter enter-delay">
+        <PhoneScene client:visible />
+      </div>
+    </section>
+    <div class="connect-layout">
+      <div class="connect-intro">
+        <span class="eyebrow">CURRENT STATUS</span>
+        <div class="connect-status"><span class="status-led"></span> OPEN TO CONVERSATION</div>
+        <p>Email is the best way to reach me directly.</p>
+      </div>
+      <div class="contact-list">
+        {contacts.map((contact, i) => contact.href ? (
+          <a
+            href={contact.href}
+            class="contact-row"
+            target={contact.href.startsWith('mailto:') ? undefined : '_blank'}
+            rel={contact.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+          >
+            <span class="contact-no">0{i+1}</span>
+            <div><strong>{contact.label}</strong><p>{contact.value}</p></div>
+            <span>↗</span>
+          </a>
+        ) : (
+          <div class="contact-row contact-disabled">
+            <span class="contact-no">0{i+1}</span>
+            <div><strong>{contact.label}</strong><p>{contact.value} · Add link in site.js</p></div>
+            <span>—</span>
+          </div>
+        ))}
+      </div>
+    </div>
   </main>
 </BaseLayout>
+
+<style>
+  .connect-hero {
+    display: flow-root;
+    position: relative;
+  }
+
+  .connect-phone {
+    display: none;
+  }
+
+  .connect-phone :global(.phone-scene) {
+    display: grid;
+    justify-items: center;
+    margin: 0;
+    background: radial-gradient(ellipse closest-side at 50% 45%, rgba(51, 116, 147, .2), rgba(51, 116, 147, .09) 48%, transparent 100%);
+  }
+
+  .connect-phone :global(.phone-render) {
+    display: grid;
+  }
+
+  .connect-phone :global(.phone-tilt-surface) {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  .connect-phone :global(.phone-tilt-surface:focus-visible) {
+    outline: 1px solid var(--cyan);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  .connect-phone :global(.phone-ascii),
+  .connect-phone :global(.phone-rays) {
+    grid-area: 1 / 1;
+    margin: 0;
+    color: var(--blue);
+    font: 600 clamp(4px, .42vw, 5.6px)/1 var(--mono);
+    letter-spacing: 0;
+    white-space: pre;
+    text-shadow: 0 0 5px rgba(134, 201, 219, .22);
+  }
+
+  .connect-phone :global(.phone-rays) {
+    color: var(--cyan);
+    opacity: .43;
+    pointer-events: none;
+  }
+
+  .connect-phone :global(.phone-motion) {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 10px var(--mono);
+  }
+
+  .connect-phone :global(.phone-motion:hover) {
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  @media (min-width: 900px) {
+    .connect-hero {
+      --phone-area: clamp(192px, 21vw, 265px);
+    }
+
+    .connect-hero > .page-heading {
+      max-width: min(850px, calc(100% - var(--phone-area) - 24px));
+    }
+
+    /* The headline sets the section height. The phone sits in the space beside it. */
+    .connect-phone {
+      display: grid;
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: var(--phone-area);
+      align-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .connect-phone :global(.phone-tilt-surface) {
+      perspective: 600px;
+    }
+
+    .connect-phone :global(.phone-render) {
+      transform-style: preserve-3d;
+      transform: rotateX(var(--phone-tilt-x, 0deg)) rotateY(var(--phone-tilt-y, 0deg));
+      transition: transform .2s ease-out;
+      animation: phone-hover 5s ease-in-out infinite;
+    }
+
+    .connect-phone :global(.phone-rays) {
+      transform: translateZ(-15px);
+      animation: phone-ray-glow 5s ease-in-out infinite;
+    }
+
+    .connect-phone :global(.phone-scene[data-paused="true"] .phone-render),
+    .connect-phone :global(.phone-scene[data-paused="true"] .phone-rays) {
+      animation-play-state: paused;
+    }
+
+    @keyframes phone-hover {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+
+    @keyframes phone-ray-glow {
+      0%, 100% { opacity: .35; }
+      50% { opacity: .6; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .connect-phone :global(.phone-motion) {
+      display: none;
+    }
+  }
+</style>

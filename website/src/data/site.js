@@ -19,4 +19,5 @@ export const navLinks = [
   { label: "Originals", href: "/originals" },
   { label: "Journal", href: "/journal" },
   { label: "Connect", href: "/connect" },
+  { label: "Experimentation", href: "/experimentation" },
 ];

@@ -340,6 +340,14 @@ em { font-style: normal; color: var(--blue); }
   51% { opacity: .22; transform: scale(1, 1); }
   80%, 100% { opacity: 0; transform: scale(1, 1); }
 }
+.home-boot-caption {
+  position: relative;
+  top: 28px;
+  color: var(--blue);
+  font: 500 12px var(--mono);
+  letter-spacing: .12em;
+  animation: home-boot-text 1.14s ease-out both;
+}
 @keyframes home-boot-text {
   0%, 35% { opacity: 0; transform: translateY(6px); }
   58%, 86% { opacity: 1; transform: translateY(0); }
@@ -402,7 +410,7 @@ img, video, svg { max-width: 100%; }
   .nav-scroller { flex: 1 1 100%; width: 100%; max-width: 100%; }
   .halo-track {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(104px, 1.55fr);
     width: 100%;
     gap: 2px;
   }
@@ -411,14 +419,14 @@ img, video, svg { max-width: 100%; }
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px 7px;
+    padding: 10px 4px;
     min-height: 40px;
-    font-size: 11px;
+    font-size: 10px;
     white-space: nowrap;
   }
 }
 
-/* Phones: all six tabs visible, arranged as two balanced pill rows. */
+/* Phones: four short links across the first row and extra room for the last link. */
 @media (max-width: 700px) {
   .wrap { width: calc(100% - 32px); }
   .nav-shell { padding-block: 14px 18px; gap: 13px; }
@@ -427,7 +435,7 @@ img, video, svg { max-width: 100%; }
   .nav-wordmark { font-size: 10px; }
   .nav-scroller { overflow: visible; }
   .halo-track {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(16, minmax(0, 1fr));
     gap: 3px;
     padding: 5px;
     border-radius: 20px;
@@ -435,12 +443,15 @@ img, video, svg { max-width: 100%; }
   .halo-track::before { border-radius: inherit; }
   .halo-indicator { border-radius: 14px; }
   .halo-link {
+    grid-column: span 4;
     font-size: 11px;
     min-height: 42px;
     padding: 10px 5px;
     border-radius: 14px;
     -webkit-tap-highlight-color: transparent;
   }
+  .halo-link:nth-of-type(6), .halo-link:nth-of-type(7) { grid-column: span 3; }
+  .halo-link:last-child { grid-column: span 6; }
 
   /* Make headings and paragraphs wrap naturally at 320px. */
   .home-hero { min-height: 0; padding: 32px 0 66px; gap: 31px; }
@@ -542,16 +553,7 @@ img, video, svg { max-width: 100%; }
 .ascii-star { color: #31586b; }
 .ascii-empty { color: inherit; }
 
-/* Seventh page, without breaking the responsive Halo pill navigation. */
-@media (max-width: 1090px) and (min-width: 701px) {
-  .halo-track { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .halo-link { font-size: 10px; padding-inline: 4px; }
-}
 @media (max-width: 700px) {
-  /* Row 1: four equally sized tabs. Row 2: three equally sized tabs. */
-  .halo-track { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .halo-link { grid-column: span 3; }
-  .halo-link:nth-of-type(n + 5) { grid-column: span 4; }
   .ascii-scene { font-size: 9px; line-height: 1.2; }
   .ascii-viewport { height: clamp(215px, 57vw, 300px); }
 }

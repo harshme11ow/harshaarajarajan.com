@@ -1,0 +1,143 @@
+---
+const phoneTop = ` .--------.
+ |   --   |
+ | .----. |
+ | |`;
+const phoneBottom = `| |
+ | '----' |
+ |   __   |
+ '--------'`;
+---
+
+<contact-call aria-hidden="true">
+  <pre class="call-phone">{phoneTop}<span class="call-screen call-screen--caller">DIAL</span>{phoneBottom}</pre>
+  <span class="call-link">
+    <span class="call-relay">{'\\|/'}</span>
+    <span class="call-path">
+      <span class="call-dots">.....</span>+<span class="call-dots">.....</span>
+      <span class="call-pulse call-pulse--setup">&gt;</span>
+      <span class="call-pulse call-pulse--ack">&lt;</span>
+    </span>
+    <span class="call-relay">{'/|\\'}</span>
+  </span>
+  <pre class="call-phone">{phoneTop}<span class="call-screen call-screen--receiver">RING</span>{phoneBottom}</pre>
+</contact-call>
+
+<style>
+  contact-call {
+    --call-cycle: 4.8s;
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    align-items: center;
+    gap: .6em;
+    color: var(--blue);
+    font: 500 clamp(9px, 1.25vw, 13px)/1.25 var(--mono);
+  }
+
+  .call-phone {
+    margin: 0;
+    font: inherit;
+  }
+
+  .call-screen,
+  .call-pulse {
+    color: var(--cyan);
+  }
+
+  .call-link {
+    display: grid;
+    justify-items: center;
+    color: var(--muted-2);
+  }
+
+  .call-path {
+    position: relative;
+  }
+
+  .call-dots {
+    position: relative;
+    top: -.22em;
+  }
+
+  .call-relay {
+    color: var(--blue);
+  }
+
+  .call-pulse {
+    position: absolute;
+    inset: 0 auto auto 5ch;
+  }
+
+  .call-pulse--ack {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    contact-call[data-in-view] .call-pulse--setup {
+      inset-inline-start: 0;
+      animation: send-call var(--call-cycle) linear infinite;
+    }
+
+    contact-call[data-in-view] .call-pulse--ack {
+      inset-inline-start: 0;
+      animation: acknowledge-call var(--call-cycle) linear infinite;
+    }
+
+    contact-call[data-in-view] .call-screen--caller {
+      animation: dial-call var(--call-cycle) ease infinite;
+    }
+
+    contact-call[data-in-view] .call-screen--receiver {
+      animation: receive-call var(--call-cycle) ease infinite;
+    }
+
+    @keyframes send-call {
+      0% { opacity: 0; transform: translateX(0); }
+      8% { opacity: 1; transform: translateX(0); animation-timing-function: steps(10); }
+      40% { opacity: 1; transform: translateX(10ch); }
+      44%, 100% { opacity: 0; transform: translateX(10ch); }
+    }
+
+    @keyframes acknowledge-call {
+      0%, 51% { opacity: 0; transform: translateX(10ch); }
+      55% { opacity: 1; transform: translateX(10ch); animation-timing-function: steps(10); }
+      82% { opacity: 1; transform: translateX(0); }
+      87%, 100% { opacity: 0; transform: translateX(0); }
+    }
+
+    @keyframes dial-call {
+      0%, 100% { opacity: .4; }
+      8%, 40%, 82%, 91% { opacity: 1; }
+      52%, 74% { opacity: .45; }
+    }
+
+    @keyframes receive-call {
+      0%, 38%, 100% { opacity: .4; text-shadow: none; }
+      45%, 55% { opacity: 1; text-shadow: 0 0 8px var(--cyan); }
+      86% { opacity: .85; text-shadow: none; }
+    }
+  }
+</style>
+
+<script>
+  class ContactCall extends HTMLElement {
+    observer?: IntersectionObserver;
+
+    connectedCallback() {
+      if (!('IntersectionObserver' in window)) return;
+
+      this.observer = new IntersectionObserver(([entry]) => {
+        this.toggleAttribute('data-in-view', entry.intersectionRatio >= 0.5);
+      }, { threshold: 0.5 });
+      this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get('contact-call')) {
+    customElements.define('contact-call', ContactCall);
+  }
+</script>

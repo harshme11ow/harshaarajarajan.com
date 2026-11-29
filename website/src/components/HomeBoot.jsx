@@ -25,6 +25,7 @@ export default function HomeBoot() {
   return (
     <div className={`home-boot${exiting ? " is-exiting" : ""}`}>
       <div className="home-boot-beam" aria-hidden="true" />
+      <span className="home-boot-caption" aria-hidden="true">Initializing…</span>
       <button className="home-boot-skip" type="button" onClick={() => setVisible(false)}>
         SKIP INTRO ↗
       </button>

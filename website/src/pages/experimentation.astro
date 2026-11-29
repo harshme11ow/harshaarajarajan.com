@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExperimentGallery from '../components/ExperimentGallery.jsx';
+import '../styles/experimentation.css';
+---
+
+<BaseLayout title="Experimentation — Harshaa's Originals" description="A hands-on gallery of React interface experiments for the portfolio.">
+  <main class="wrap page-main experiment-page">
+    <header class="page-heading enter">
+      <h1>Experimentation<span class="period">.</span></h1>
+      <p>Try interface patterns for the portfolio. Shortlist the ones worth keeping.</p>
+    </header>
+    <ExperimentGallery client:load />
+  </main>
+</BaseLayout>
