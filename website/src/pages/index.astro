@@ -32,3 +32,49 @@ import { journal } from '../data/journal.js';
     <section class="contact-band"><div class="wrap contact-band-inner"><div><h2>Have an idea?<br/>Let's talk.</h2></div><a href="/connect" class="button button-primary">Get in touch <span>↗</span></a></div></section>
   </main>
 </BaseLayout>
+
+<style>
+  .home-copy > .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-copy > .eyebrow::before {
+    content: '';
+    width: 18px;
+    height: 1px;
+    background: var(--cyan);
+    opacity: .65;
+  }
+
+  .home-visual {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-visual::before,
+  .home-visual::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .home-visual::before {
+    z-index: -1;
+    inset: -36% -12px;
+    background: radial-gradient(ellipse at 52% 50%, rgba(61, 139, 182, .29), rgba(30, 89, 126, .14) 49%, transparent 74%);
+    opacity: .8;
+    transition: opacity .25s ease;
+  }
+
+  .home-visual:is(:hover, :focus-within)::before {
+    opacity: 1;
+  }
+
+  .home-visual::after {
+    inset: 0 1px auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 8%, rgba(154, 222, 242, .58) 47%, transparent 92%);
+  }
+</style>

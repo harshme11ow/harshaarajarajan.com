@@ -3,10 +3,9 @@ export const site = {
   wordmark: "HARSHAA'S ORIGINALS",
   shortBio: "An electrical engineering student building things in hardware, software, and everything in between.",
   tagline: "Curiosity, engineered.",
-  // Add these later to activate the social buttons on /connect:
-  email: "",
-  github: "",
-  instagram: "",
+  email: "harshaa.rajarajan@gmail.com",
+  github: "https://github.com/harshme11ow",
+  instagram: "https://www.instagram.com/harshme1low/",
   linkedin: "https://www.linkedin.com/in/harshaa-rajarajan/",
   // Put your approved PDF in public/resume.pdf, then change this to '/resume.pdf'.
   resumePath: "",

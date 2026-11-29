@@ -99,9 +99,9 @@ export default function SiteNav({ currentPath = "/" }) {
 
   return (
     <header className="nav-shell wrap">
-      <a href="/" className="nav-brand" aria-label="Harshaa's Originals homepage">
+      <a href="/" className="nav-brand" aria-label="Harshaa Rajarajan homepage">
         <span className="nav-monogram">H<span className="nav-slash">/</span>R</span>
-        <span className="nav-wordmark">HARSHAA'S <span>ORIGINALS</span></span>
+        <span className="nav-wordmark">Harshaa <span>Rajarajan</span></span>
       </a>
       <nav className="nav-scroller" aria-label="Main navigation">
         <div className="halo-track" ref={track} onMouseLeave={() => setHoverIndex(null)}>
@@ -138,6 +138,7 @@ export default function SiteNav({ currentPath = "/" }) {
           ))}
         </div>
       </nav>
+      <span className="nav-descriptor">Engineering &amp; creative work</span>
     </header>
   );
 }

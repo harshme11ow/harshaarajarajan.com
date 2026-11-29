@@ -224,6 +224,10 @@ export default function SatelliteScene() {
 
   return (
     <div className="satellite-widget ascii-widget" aria-label="Interactive ASCII satellite explorer">
+      <div className="satellite-topline">
+        <span>TEXT MODEL / SAT_001</span>
+        <span>3D ASCII RENDER</span>
+      </div>
       <div className="satellite-viewport ascii-viewport" ref={viewport}>
         <div className="space-grid" aria-hidden="true" />
         <div className="ascii-drag-area" role="group" tabIndex={0}
@@ -245,6 +249,10 @@ export default function SatelliteScene() {
         </div>
       </div>
       <div className="satellite-controls">
+        <div className="satellite-caption">
+          <span>OBJ_001 / LEO</span>
+          <span>DRAG / ARROW KEYS TO ROTATE</span>
+        </div>
         <div className="sat-view-buttons">
           <button type="button" onClick={() => rotate(-0.25)} aria-label="Rotate satellite left">←</button>
           <button type="button" onClick={() => rotate(0.25)} aria-label="Rotate satellite right">→</button>

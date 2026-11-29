@@ -68,39 +68,59 @@ function dissolve(from, to, amount) {
   }).join("\n");
 }
 
-// Scene 1: a fixed 1U CubeSat sends packets to a ground station.
+function earthHorizon(g) {
+  const limb = [
+    [49, "___________"],
+    [42, "______/"],
+    [38, "___/"],
+    [35, "__/"],
+    [33, "_/"],
+    [31, "_/"],
+    [30, "/"],
+    [29, "/"],
+  ];
+  // Clear the starfield on the planet side of the horizon.
+  limb.forEach(([x, edge], i) => {
+    const y = 14 + i;
+    g[y].fill(" ", x);
+    text(g, x, y, edge);
+  });
+  text(g, 37, 18, "~ ~");
+  text(g, 52, 18, "~ ~ ~");
+  text(g, 41, 20, "~ ~ ~");
+  text(g, 53, 20, "EARTH");
+}
+
+// Scene 1: a foreground 2U CubeSat sends packets to a dish on Earth's limb.
 function satelliteFrame(p) {
   const g = blank();
   stars(g, p);
-  const radio = { x: 26, y: 7 };
-  const ground = { x: 46, y: 15 };
+  earthHorizon(g);
+  const radio = { x: 36, y: 8 };
+  const ground = { x: 50, y: 11 };
   const downlink = p < 0.5;
   const travel = downlink ? p * 2 : (1 - p) * 2;
 
-  text(g, 3, 1, "1U CUBESAT                        UHF RADIO LINK");
-  line(g, radio.x, radio.y, ground.x, ground.y, ".");
+  text(g, 3, 1, "2U CUBESAT                        UHF RADIO LINK");
+  stamp(g, 3, 3, [
+    "     +-----------------------+",
+    "    /___________/___________/|",
+    "   /___________/___________/ |",
+    "  +-----------+-----------+  |",
+    "  | #### #### | #### #### |  |",
+    "  |-----------+-----------|  o---",
+    "  | #### #### | #### #### |  |",
+    "  |           |           | /",
+    "  +-----------+-----------+/",
+  ]);
+
+  stamp(g, 49, 11, ["\\_/", " | ", "_+_"]);
+  text(g, 44, 16, "Ground station");
+  line(g, radio.x, radio.y, ground.x, ground.y - 1, ".");
   glyph(g, Math.round(radio.x + (ground.x - radio.x) * travel),
     Math.round(radio.y + (ground.y - radio.y) * travel), downlink ? ">" : "<");
-
-  stamp(g, 7, 3, [
-    "    +---------+",
-    "   /_________/|",
-    "  +---------+ |",
-    "  | ++ | ++ | |",
-    "  |----+----| o----",
-    "  | ++ | ++ | /",
-    "  +---------+/",
-  ]);
-
-  stamp(g, 47, 14, [
-    "\\      /",
-    " \\____/",
-    "    |",
-    "  __|__",
-  ]);
-  text(g, 40, 18, "Ground station");
-  text(g, 3, 18, downlink ? "Downlink: health telemetry" : "Uplink: acknowledgment");
-  text(g, 3, 20, downlink ? "Battery voltage / board temperature" : "Ground station confirms receipt");
+  text(g, 3, 17, downlink ? "Downlink: health telemetry" : "Uplink: acknowledgment");
+  text(g, 3, 19, downlink ? "Battery V / board temp." : "Ground confirms receipt");
   return raster(g);
 }
 
@@ -169,11 +189,20 @@ function bulbFrame(p) {
   const bulbY = 8;
 
   text(g, 3, 1, "ESP32 LAMP CONTROLLER            2.4 GHz WI-FI");
-  stamp(g, 3, 6, [
-    "+-------------------+",
-    "| ESP32 transmitter |",
-    "| Command: lamp on  |",
-    "+-------------------+",
+  stamp(g, 3, 4, [
+    "+---------------------+",
+    "|   _|-|_|-|_|-|_     |",
+    "|   +-------------+   |",
+    "| o |    ESP32    | o |",
+    "| o |    WROOM    | o |",
+    "| o +-------------+ o |",
+    "| o                 o |",
+    "| o     [ UART ]    o |",
+    "| o                 o |",
+    "| o  EN       BOOT  o |",
+    "+-------+-----+-------+",
+    "        | USB |",
+    "        +-----+",
   ]);
   stamp(g, 39, 16, [
     "+-------------+",
@@ -182,10 +211,11 @@ function bulbFrame(p) {
     "+-------------+",
   ]);
 
-  line(g, 23, 9, 38, 17, ".");
+  // The packet leaves the PCB antenna across open space.
+  line(g, 27, 5, 38, 17, ".");
   if (!on) {
     const travel = age / LAMP_PACKET_MS;
-    glyph(g, Math.round(23 + 15 * travel), Math.round(9 + 8 * travel), ">");
+    glyph(g, Math.round(27 + 11 * travel), Math.round(5 + 12 * travel), ">");
   }
 
   stamp(g, bulbX - 4, bulbY - 3, [
