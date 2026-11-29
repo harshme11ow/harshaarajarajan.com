@@ -4,14 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 // and ESP32 wireless lighting control. All visuals are plain text.
 const W = 60;
 const H = 22;
-const SCENE_MS = 5900;
-const TRANSITION_START = 0.84;
+const SCENE_MS = 9000;
+const DISSOLVE_MS = 950;
+const SCENE_ANIMATION_MS = SCENE_MS + DISSOLVE_MS;
+const LAMP_PACKET_MS = 1100;
+const LAMP_GLOW_MS = 2800;
 const STEP_MS = 90;
 
 const scenes = [
-  { id: "01", title: "ORBITAL HARDWARE", detail: "CUBESAT / RF LINK", code: "SAT / RF" },
-  { id: "02", title: "VEHICLE SYSTEMS", detail: "FAST RUN / TELEMETRY", code: "CAN / LIVE" },
-  { id: "03", title: "EMBEDDED ELECTRONICS", detail: "ESP32 / WIRELESS LIGHT", code: "MCU / RF" },
+  { id: "01", title: "CubeSat communications", detail: "Telemetry and ground acknowledgment" },
+  { id: "02", title: "Vehicle test", detail: "Simulated drive and telemetry" },
+  { id: "03", title: "ESP32 wireless lamp control", detail: "Wi-Fi command to a remote receiver" },
 ];
 
 function blank() {
@@ -32,11 +35,15 @@ function line(g, x1, y1, x2, y2, char) {
     glyph(g, Math.round(x1 + (x2 - x1) * n / steps), Math.round(y1 + (y2 - y1) * n / steps), char);
   }
 }
-function stars(g, count = 20) {
-  for (let i = 0; i < count; i++) {
-    const x = (i * 37 + 13) % W;
+function stars(g, progress) {
+  for (let i = 0; i < 16; i++) {
+    const near = i % 7 === 0;
+    // Stagger whole-character steps so the field drifts without jumping together.
+    const stagger = ((i * 7) % 16) / 16;
+    const drift = Math.floor(progress * (near ? 5 : 3) + stagger);
+    const x = (i * 37 + 13 + W - drift) % W;
     const y = (i * 11 + i * i * 7 + 2) % H;
-    glyph(g, x, y, i % 7 === 0 ? "+" : ".");
+    glyph(g, x, y, near ? "+" : ".");
   }
 }
 function raster(g) {
@@ -64,12 +71,13 @@ function dissolve(from, to, amount) {
 // Scene 1: a fixed 1U CubeSat sends packets to a ground station.
 function satelliteFrame(p) {
   const g = blank();
-  stars(g, 16);
+  stars(g, p);
   const radio = { x: 26, y: 7 };
   const ground = { x: 46, y: 15 };
   const downlink = p < 0.5;
   const travel = downlink ? p * 2 : (1 - p) * 2;
 
+  text(g, 3, 1, "1U CUBESAT                        UHF RADIO LINK");
   line(g, radio.x, radio.y, ground.x, ground.y, ".");
   glyph(g, Math.round(radio.x + (ground.x - radio.x) * travel),
     Math.round(radio.y + (ground.y - radio.y) * travel), downlink ? ">" : "<");
@@ -90,8 +98,9 @@ function satelliteFrame(p) {
     "    |",
     "  __|__",
   ]);
-  text(g, 40, 19, "Ground station");
-  text(g, 3, 19, downlink ? "Telemetry downlink" : "Acknowledgment uplink");
+  text(g, 40, 18, "Ground station");
+  text(g, 3, 18, downlink ? "Downlink: health telemetry" : "Uplink: acknowledgment");
+  text(g, 3, 20, downlink ? "Battery voltage / board temperature" : "Ground station confirms receipt");
   return raster(g);
 }
 
@@ -122,7 +131,6 @@ function carDriving(p) {
     "|_______________________|",
     `    (${wheel})           (${wheel})`,
   ]);
-  text(g, 3, 21, "MOTION VECTOR >> >> >>   ROAD / SENSOR FEED");
   return raster(g);
 }
 
@@ -132,11 +140,11 @@ function vehicleTelemetry(p) {
   const speed = Math.round(96 + 14 * Math.sin(p * 5));
   text(g, 4, 3, "+-- VEHICLE TELEMETRY / SIMULATED FEED ----------------+");
   text(g, 4, 5, `|  RPM       ${String(rpm).padStart(4)}      CAN BUS   /  ONLINE`.padEnd(52) + "|");
-  text(g, 4, 7, "|  BOOST     13.2 PSI     THROTTLE  /  67%".padEnd(52) + "|");
+  text(g, 4, 7, "|  THROTTLE  67%".padEnd(52) + "|");
   text(g, 4, 9, `|  SPEED     ${String(speed).padStart(3)} MPH      GEAR      /  3`.padEnd(52) + "|");
   const load = "#".repeat(Math.max(2, Math.round(11 + Math.sin(p * 8) * 4))).padEnd(22, ".");
   text(g, 4, 11, (`|  LOAD  [${load}]`).padEnd(52) + "|");
-  text(g, 4, 14, "|    SIGNAL TRACE / THROTTLE RESPONSE".padEnd(52) + "|");
+  text(g, 4, 14, "|    SIMULATED SENSOR TRACE".padEnd(52) + "|");
   for (let x = 11; x < 53; x++) {
     const v = Math.sin(x / 3.2 - p * 12) * 1.5 + Math.sin(x / 6) * 1.6;
     glyph(g, x, Math.round(17 - v), v > 0 ? "/" : "\\");
@@ -145,7 +153,7 @@ function vehicleTelemetry(p) {
   return raster(g);
 }
 function carFrame(p) {
-  const drive = carDriving(clamp(p / 0.50));
+  const drive = carDriving(clamp(p / 0.60));
   const telemetry = vehicleTelemetry(p);
   // Split the scene evenly between road-test imagery and telemetry.
   return dissolve(drive, telemetry, clamp((p - 0.40) / 0.20));
@@ -154,27 +162,30 @@ function carFrame(p) {
 // Scene 3: the packet crosses open space before the receiver powers the lamp.
 function bulbFrame(p) {
   const g = blank();
-  const ignition = 0.16;
-  const on = p >= ignition;
-  const glow = clamp((p - ignition) / 0.36);
+  const age = p * SCENE_ANIMATION_MS;
+  const on = age >= LAMP_PACKET_MS;
+  const glow = clamp((age - LAMP_PACKET_MS) / LAMP_GLOW_MS);
   const bulbX = 46;
   const bulbY = 8;
 
-  stamp(g, 3, 7, [
-    "+--------------+",
-    "|    ESP32     |",
-    "+--------------+",
+  text(g, 3, 1, "ESP32 LAMP CONTROLLER            2.4 GHz WI-FI");
+  stamp(g, 3, 6, [
+    "+-------------------+",
+    "| ESP32 transmitter |",
+    "| Command: lamp on  |",
+    "+-------------------+",
   ]);
   stamp(g, 39, 16, [
     "+-------------+",
     "|  Receiver   |",
+    "| Lamp switch |",
     "+-------------+",
   ]);
 
-  line(g, 19, 9, 38, 17, ".");
+  line(g, 23, 9, 38, 17, ".");
   if (!on) {
-    const travel = p / ignition;
-    glyph(g, Math.round(19 + 19 * travel), Math.round(9 + 8 * travel), ">");
+    const travel = age / LAMP_PACKET_MS;
+    glyph(g, Math.round(23 + 15 * travel), Math.round(9 + 8 * travel), ">");
   }
 
   stamp(g, bulbX - 4, bulbY - 3, [
@@ -203,7 +214,9 @@ function bulbFrame(p) {
     glyph(g, bulbX + radiusX - 1, bulbY + radiusY - 1, "\\");
   }
 
-  text(g, 3, 20, on ? "Lamp on" : "Sending wireless command");
+  text(g, 3, 20, on
+    ? "Command received. Lamp output on."
+    : "Sending command. Lamp output off.");
   return raster(g);
 }
 
@@ -212,19 +225,17 @@ const renderers = [satelliteFrame, carFrame, bulbFrame];
 function frameAt(ms) {
   const cycleIndex = Math.floor(ms / SCENE_MS) % scenes.length;
   const offset = ms % SCENE_MS;
-  const dissolveStart = SCENE_MS * TRANSITION_START;
-  const overlap = SCENE_MS - dissolveStart;
-  const animationDuration = SCENE_MS + overlap;
+  const dissolveStart = SCENE_MS - DISSOLVE_MS;
 
   // Both scenes advance during the dissolve. At the boundary, the incoming
   // scene has already played one overlap and continues from that same age.
-  const outgoing = renderers[cycleIndex]((offset + overlap) / animationDuration);
+  const outgoing = renderers[cycleIndex]((offset + DISSOLVE_MS) / SCENE_ANIMATION_MS);
   if (offset <= dissolveStart) return { ascii: outgoing, active: cycleIndex, transition: 0 };
 
   const incomingIndex = (cycleIndex + 1) % scenes.length;
   const incomingAge = offset - dissolveStart;
-  const transition = incomingAge / overlap;
-  const incoming = renderers[incomingIndex](incomingAge / animationDuration);
+  const transition = incomingAge / DISSOLVE_MS;
+  const incoming = renderers[incomingIndex](incomingAge / SCENE_ANIMATION_MS);
   return {
     ascii: dissolve(outgoing, incoming, transition),
     active: transition > 0.53 ? incomingIndex : cycleIndex,
