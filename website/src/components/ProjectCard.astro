@@ -4,7 +4,6 @@ const { project, compact = false } = Astro.props;
 <a class:list={["project-card", compact && "project-card--compact"]} href={`/projects/${project.slug}`}>
   <div class={`project-art art-${project.number}`} aria-hidden="true">
     <div class="art-grid"></div>
-    <span class="art-index">ARCHIVE / {project.number}</span>
     {project.number === '01' ? (
       <svg viewBox="0 0 380 240" fill="none"><path d="M36 102 L150 120 L150 186 L36 168 Z M230 116 L352 88 L352 157 L230 189 Z" stroke="currentColor" stroke-width="2.4"/><path d="M157 104 L201 94 L232 118 L187 130 Z M157 104 L187 130 L187 185 L157 161 Z M187 130 L232 118 L232 174 L187 185 Z" stroke="currentColor" stroke-width="2.4"/><path d="M103 113 L157 135 M231 141 L295 125 M191 95 L195 66 M181 74 Q194 91 207 70" stroke="currentColor" stroke-width="2"/><circle cx="197" cy="57" r="3" fill="currentColor"/></svg>
     ) : project.number === '02' ? (

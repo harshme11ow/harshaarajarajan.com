@@ -19,7 +19,7 @@ export default function SiteNav({ currentPath = "/" }) {
   const [pathname, setPathname] = useState(normalizePath(currentPath));
   const [pendingHref, setPendingHref] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const [pill, setPill] = useState({ left: 0, width: 0 });
+  const [pill, setPill] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const [ready, setReady] = useState(false);
   const track = useRef(null);
   const anchorRefs = useRef([]);
@@ -59,9 +59,16 @@ export default function SiteNav({ currentPath = "/" }) {
 
     const outer = container.getBoundingClientRect();
     const inner = tab.getBoundingClientRect();
-    const next = { left: inner.left - outer.left, width: inner.width };
+    // The indicator is positioned from the track's inner border edge.
+    const next = {
+      left: inner.left - outer.left - container.clientLeft,
+      top: inner.top - outer.top - container.clientTop,
+      width: inner.width,
+      height: inner.height,
+    };
     setPill((previous) =>
-      previous.left === next.left && previous.width === next.width
+      previous.left === next.left && previous.top === next.top &&
+      previous.width === next.width && previous.height === next.height
         ? previous
         : next
     );
@@ -102,8 +109,9 @@ export default function SiteNav({ currentPath = "/" }) {
             className="halo-indicator"
             aria-hidden="true"
             style={{
-              transform: `translateX(${pill.left}px)`,
+              transform: `translate(${pill.left}px, ${pill.top}px)`,
               width: pill.width,
+              height: pill.height,
               opacity: ready && visualIndex >= 0 ? 1 : 0,
               transition: ready ? undefined : "none",
             }}
@@ -130,7 +138,6 @@ export default function SiteNav({ currentPath = "/" }) {
           ))}
         </div>
       </nav>
-      <span className="nav-status" title="Portfolio in development"><span className="status-led"/> BUILD 001</span>
     </header>
   );
 }

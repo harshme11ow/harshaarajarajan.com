@@ -61,53 +61,37 @@ function dissolve(from, to, amount) {
   }).join("\n");
 }
 
-// Scene 1: CubeSat in orbit passing packets to and from the ground.
+// Scene 1: a fixed 1U CubeSat sends packets to a ground station.
 function satelliteFrame(p) {
   const g = blank();
-  stars(g, 22);
-  text(g, 3, 1, "CUBESAT LINK / HR-CUBE-1        UHF / BIDIRECTIONAL");
-
-  const sx = 10 + Math.round(2 * Math.sin(p * Math.PI * 2));
-  const sy = 5 + Math.round(Math.sin(p * Math.PI * 2));
-  const radio = { x: sx + 11, y: sy + 4 };
-  const ground = { x: 48, y: 17 };
+  stars(g, 16);
+  const radio = { x: 26, y: 7 };
+  const ground = { x: 46, y: 15 };
+  const downlink = p < 0.5;
+  const travel = downlink ? p * 2 : (1 - p) * 2;
 
   line(g, radio.x, radio.y, ground.x, ground.y, ".");
-  const downlink = p < 0.5;
-  const t = downlink ? p * 2 : (p - 0.5) * 2;
-  const f = downlink ? t : 1 - t;
-  const packetX = Math.round(radio.x + (ground.x - radio.x) * f);
-  const packetY = Math.round(radio.y + (ground.y - radio.y) * f);
+  glyph(g, Math.round(radio.x + (ground.x - radio.x) * travel),
+    Math.round(radio.y + (ground.y - radio.y) * travel), downlink ? ">" : "<");
 
-  if (downlink) {
-    text(g, 2, 17, "TX > BUS VOLT / TEMP / HEALTH");
-    text(g, 2, 19, "PACKET 104 / DOWNLINK");
-  } else {
-    text(g, 2, 17, "RX < ACK / COMMAND WINDOW");
-    text(g, 2, 19, "PACKET 104 / UPLINK");
-  }
-
-  // CubeSat with small deployable panels and an antenna boom.
-  stamp(g, sx, sy, [
-    "  [::::]===+---+=== [::::]  ",
-    "          /|###|\\         ",
-    "         +-|###|-+---->    ",
-    "          \\|###|/         ",
-    "            +---+          ",
+  stamp(g, 7, 3, [
+    "    +---------+",
+    "   /_________/|",
+    "  +---------+ |",
+    "  | ++ | ++ | |",
+    "  |----+----| o----",
+    "  | ++ | ++ | /",
+    "  +---------+/",
   ]);
 
-  for (let x = 0; x < W; x += 2) {
-    const y = 20 + Math.round((x - 30) ** 2 / 650);
-    glyph(g, x, y, x % 4 === 0 ? "_" : ".");
-  }
-  stamp(g, 43, 15, [
-    "    /\\",
-    "   /||\\",
-    "  /_||_\\",
-    "    ||",
+  stamp(g, 47, 14, [
+    "\\      /",
+    " \\____/",
+    "    |",
+    "  __|__",
   ]);
-  text(g, 38, 21, "GROUND / EARTH");
-  glyph(g, packetX, packetY, downlink ? ">" : "<");
+  text(g, 40, 19, "Ground station");
+  text(g, 3, 19, downlink ? "Telemetry downlink" : "Acknowledgment uplink");
   return raster(g);
 }
 
@@ -167,86 +151,59 @@ function carFrame(p) {
   return dissolve(drive, telemetry, clamp((p - 0.40) / 0.20));
 }
 
-// Scene 3: ESP32 sends wireless control signal to a remote lamp receiver.
+// Scene 3: the packet crosses open space before the receiver powers the lamp.
 function bulbFrame(p) {
   const g = blank();
-  const on = p >= 0.28;
-  const glow = clamp((p - 0.28) / 0.55);
-  text(g, 2, 1, "EMBEDDED CONTROL / ESP32         2.4GHz LINK / REMOTE LAMP");
+  const ignition = 0.16;
+  const on = p >= ignition;
+  const glow = clamp((p - ignition) / 0.36);
+  const bulbX = 46;
+  const bulbY = 8;
 
-  stamp(g, 2, 6, [
-    "+--------------------+",
-    "|  ESP32-WROOM       |",
-    "|  [ Wi-Fi / MCU ]   |",
-    `|  GPIO23 : ${on ? "HIGH " : "LOW  "}   |`,
-    "|  TX    RX    GND   |",
-    "+--------------------+",
+  stamp(g, 3, 7, [
+    "+--------------+",
+    "|    ESP32     |",
+    "+--------------+",
   ]);
-  text(g, 8, 14, on ? "TX: LAMP_ON" : "TX: IDLE");
+  stamp(g, 39, 16, [
+    "+-------------+",
+    "|  Receiver   |",
+    "+-------------+",
+  ]);
 
-  // Wireless link represented as expanding arcs and a travelling packet.
-  const waveStage = Math.max(0, Math.ceil(glow * 3));
-  if (on) {
-    if (waveStage >= 1) {
-      text(g, 24, 8, "))");
-      text(g, 24, 10, "))");
-    }
-    if (waveStage >= 2) {
-      text(g, 28, 7, "))) ");
-      text(g, 28, 11, "))) ");
-    }
-    if (waveStage >= 3) {
-      text(g, 33, 6, "))))");
-      text(g, 33, 12, "))))");
-    }
-  } else {
-    text(g, 24, 9, ". .");
-    text(g, 29, 9, ". .");
-    text(g, 34, 9, ". .");
+  line(g, 19, 9, 38, 17, ".");
+  if (!on) {
+    const travel = p / ignition;
+    glyph(g, Math.round(19 + 19 * travel), Math.round(9 + 8 * travel), ">");
   }
-  const packetX = on ? 21 + Math.round(glow * 18) : 21;
-  glyph(g, packetX, 9, on ? ">" : ".");
 
-  // Receiver board and lamp: receiver is wired to the bulb; ESP32 is not.
-  stamp(g, 40, 7, [
-    "+----------+   +---+ ",
-    "| RX NODE  |---|   | ",
-    "| ANT  MCU |   |   | ",
-    "+----------+   |   | ",
-    "       |        +---+ ",
-    "      GND         |   ",
-  ]);
-  // Better bulb shape centered above the receiver output.
-  stamp(g, 49, 6, [
+  stamp(g, bulbX - 4, bulbY - 3, [
     "  .---.  ",
-    ` /${on ? "#####" : "....."}\\ `,
-    `| ${on ? "###" : "..."} | `,
-    ` \\${on ? "###" : "..."}/ `,
-    "  '---'  ",
+    " /     \\ ",
+    on ? "|  ###  |" : "|       |",
+    on ? "|  ###  |" : "|       |",
+    " \\     / ",
+    "  \\___/  ",
     "   |_|   ",
   ]);
+  // Route the receiver output around the rays and into the lamp base.
+  stamp(g, bulbX + 1, 11, ["-+", " |"]);
+  line(g, bulbX + 2, 13, bulbX + 2, 15, "|");
 
   if (on) {
-    const rings = [
-      [
-        [53, 5, "|"], [53, 12, "|"], [47, 9, "-"], [59, 9, "-"],
-        [49, 6, "\\"], [57, 6, "/"], [49, 12, "/"], [57, 12, "\\"],
-      ],
-      [
-        [53, 4, "|"], [53, 13, "|"], [45, 9, "-"],
-        [48, 5, "\\"], [58, 5, "/"], [48, 13, "/"], [58, 13, "\\"],
-      ],
-      [
-        [53, 3, "|"], [53, 14, "|"], [43, 9, "-"],
-        [47, 4, "\\"], [59, 4, "/"], [47, 14, "/"], [59, 14, "\\"],
-      ],
-    ];
-    const visibleRings = Math.min(rings.length, Math.max(1, Math.ceil(glow * rings.length)));
-    rings.slice(0, visibleRings).forEach((ring) => ring.forEach(([x, y, c]) => glyph(g, x, y, c)));
+    const radiusX = 6 + Math.floor(glow * 3);
+    const radiusY = 5 + Math.floor(glow * 2);
+    glyph(g, bulbX - radiusX, bulbY, "-");
+    glyph(g, bulbX + radiusX, bulbY, "-");
+    glyph(g, bulbX, bulbY - radiusY, "|");
+    glyph(g, bulbX, bulbY + radiusY, "|");
+    glyph(g, bulbX - radiusX + 1, bulbY - radiusY + 1, "\\");
+    glyph(g, bulbX + radiusX - 1, bulbY - radiusY + 1, "/");
+    glyph(g, bulbX - radiusX + 1, bulbY + radiusY - 1, "/");
+    glyph(g, bulbX + radiusX - 1, bulbY + radiusY - 1, "\\");
   }
 
-  text(g, 40, 18, on ? "REMOTE LIGHT / LINK ACTIVE" : "REMOTE LIGHT / STANDBY");
-  text(g, 2, 20, on ? "GPIO23 : 1  /  RF TX ACTIVE  /  RECEIVER ON" : "GPIO23 : 0  /  RF TX IDLE   /  RECEIVER WAIT");
+  text(g, 3, 20, on ? "Lamp on" : "Sending wireless command");
   return raster(g);
 }
 
@@ -254,13 +211,20 @@ const renderers = [satelliteFrame, carFrame, bulbFrame];
 
 function frameAt(ms) {
   const cycleIndex = Math.floor(ms / SCENE_MS) % scenes.length;
-  const phase = (ms % SCENE_MS) / SCENE_MS;
-  const localPhase = Math.min(1, phase / TRANSITION_START);
-  const outgoing = renderers[cycleIndex](localPhase);
-  const transition = Math.max(0, Math.min(1, (phase - TRANSITION_START) / (1 - TRANSITION_START)));
-  if (transition <= 0) return { ascii: outgoing, active: cycleIndex, transition: 0 };
+  const offset = ms % SCENE_MS;
+  const dissolveStart = SCENE_MS * TRANSITION_START;
+  const overlap = SCENE_MS - dissolveStart;
+  const animationDuration = SCENE_MS + overlap;
+
+  // Both scenes advance during the dissolve. At the boundary, the incoming
+  // scene has already played one overlap and continues from that same age.
+  const outgoing = renderers[cycleIndex]((offset + overlap) / animationDuration);
+  if (offset <= dissolveStart) return { ascii: outgoing, active: cycleIndex, transition: 0 };
+
   const incomingIndex = (cycleIndex + 1) % scenes.length;
-  const incoming = renderers[incomingIndex](0.12);
+  const incomingAge = offset - dissolveStart;
+  const transition = incomingAge / overlap;
+  const incoming = renderers[incomingIndex](incomingAge / animationDuration);
   return {
     ascii: dissolve(outgoing, incoming, transition),
     active: transition > 0.53 ? incomingIndex : cycleIndex,
@@ -309,10 +273,6 @@ export default function ProjectArchiveReel() {
 
   return (
     <div className="archive-reel" role="region" aria-label="Animated ASCII illustrations of a CubeSat communications link, a vehicle test and telemetry display, and an ESP32 wireless lamp controller">
-      <div className="archive-reel-top">
-        <span><span className="archive-reel-indicator" aria-hidden="true" /> ASCII / PORTFOLIO.EXE</span>
-        <span>SCENE {scenes[active].id} / 03</span>
-      </div>
       <div className="archive-reel-screen">
         <div className="archive-reel-grid" aria-hidden="true" />
         <pre className="archive-reel-ascii" aria-hidden="true">{ascii}</pre>
@@ -321,7 +281,6 @@ export default function ProjectArchiveReel() {
           aria-hidden="true"
           style={{ opacity: transition > 0 ? 1 : 0, left: `${transition * 100}%` }}
         />
-        <span className="archive-reel-corner" aria-hidden="true">+ SIGNAL / LIVE</span>
       </div>
       <div className="archive-reel-bottom">
         <div className="archive-reel-description" aria-live="off">

@@ -2,20 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // ASCII model built from actual points in 3D space. No images, canvas rendering,
 // WebGL or additional libraries; the displayed spacecraft consists of text.
-const systems = {
-  bus: {
-    name: "CORE / BUS", index: "01", heading: "Structure, electronics, and control",
-    copy: "The spacecraft bus holds the electronics and supports the rest of the system. Rotate the text model to inspect its different faces.",
-  },
-  power: {
-    name: "SOLAR ARRAY", index: "02", heading: "Power, in plain text",
-    copy: "The solar panels are drawn as ASCII grids and rendered from rotating 3D coordinates. Select a subsystem to highlight it.",
-  },
-  comms: {
-    name: "COMMS / RF", index: "03", heading: "Maintaining the link",
-    copy: "The antenna is a separate part of the model, just like the bus and panels. This is a concept illustration, not a specific flight design.",
-  },
-};
 
 const points = [];
 const put = (x, y, z, char, part, priority = 0) => {
@@ -98,7 +84,7 @@ for (let i = 0; i < 80; i++) {
 line([0, 2.09, 0], [0.27, 2.45, 0.08], "/", "comms", 0.045, 0.55);
 put(0.27, 2.45, 0.08, "@", "comms", 0.6);
 
-function renderAscii(cols, rows, yaw, pitch, selected) {
+function renderAscii(cols, rows, yaw, pitch) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill(" "));
   const parts = Array.from({ length: rows }, () => Array(cols).fill("empty"));
   const depth = Array.from({ length: rows }, () => Array(cols).fill(-Infinity));
@@ -127,7 +113,7 @@ function renderAscii(cols, rows, yaw, pitch, selected) {
     if (d > depth[y][x]) {
       depth[y][x] = d;
       grid[y][x] = p.char;
-      parts[y][x] = p.part === selected ? "selected" : "normal";
+      parts[y][x] = p.part === "bus" ? "body" : "normal";
     }
   }
 
@@ -151,25 +137,21 @@ function renderAscii(cols, rows, yaw, pitch, selected) {
 }
 
 export default function SatelliteScene() {
-  const [selected, setSelected] = useState("bus");
   const [paused, setPaused] = useState(false);
   const [screen, setScreen] = useState([]);
-  const [angles, setAngles] = useState({ yaw: -0.78, pitch: 0.42 });
   const viewport = useRef(null);
   const ascii = useRef(null);
   const size = useRef({ cols: 70, rows: 27 });
   const drag = useRef(null);
   const angleRef = useRef({ yaw: -0.78, pitch: 0.42 });
-  const selectedRef = useRef(selected);
   const pausedRef = useRef(paused);
   const reducedRef = useRef(false);
 
-  selectedRef.current = selected;
   pausedRef.current = paused;
 
   const draw = useCallback(() => {
     setScreen(renderAscii(size.current.cols, size.current.rows,
-      angleRef.current.yaw, angleRef.current.pitch, selectedRef.current));
+      angleRef.current.yaw, angleRef.current.pitch));
   }, []);
 
   useEffect(() => {
@@ -203,10 +185,6 @@ export default function SatelliteScene() {
   }, [draw]);
 
   useEffect(() => {
-    draw();
-  }, [selected, draw]);
-
-  useEffect(() => {
     let raf;
     let last = 0;
     const tick = (now) => {
@@ -225,7 +203,6 @@ export default function SatelliteScene() {
 
   const rotate = (delta) => {
     angleRef.current.yaw += delta;
-    setAngles({ ...angleRef.current });
     draw();
   };
 
@@ -242,17 +219,11 @@ export default function SatelliteScene() {
     draw();
   };
   const end = () => {
-    if (drag.current) setAngles({ ...angleRef.current });
     drag.current = null;
   };
-  const active = systems[selected];
 
   return (
     <div className="satellite-widget ascii-widget" aria-label="Interactive ASCII satellite explorer">
-      <div className="satellite-topline">
-        <span>TEXT MODEL / SAT_001</span>
-        <span><span className="online-dot" /> 3D ASCII RENDER</span>
-      </div>
       <div className="satellite-viewport ascii-viewport" ref={viewport}>
         <div className="space-grid" aria-hidden="true" />
         <div className="ascii-drag-area" role="group" tabIndex={0}
@@ -272,18 +243,8 @@ export default function SatelliteScene() {
             ))}{"\n"}</span>
           ))}</pre>
         </div>
-        <span className="space-coordinate top-left">OBJ_001 / LEO</span>
-        <span className="space-coordinate bottom-right">DRAG / ARROW KEYS TO ROTATE</span>
       </div>
       <div className="satellite-controls">
-        <div className="sat-part-picker" role="group" aria-label="Select a satellite subsystem">
-          {Object.entries(systems).map(([key, item]) => (
-            <button key={key} type="button" className={selected === key ? "active" : ""}
-              onClick={() => setSelected(key)} aria-pressed={selected === key}>
-              <span>{item.index}</span> {item.name}
-            </button>
-          ))}
-        </div>
         <div className="sat-view-buttons">
           <button type="button" onClick={() => rotate(-0.25)} aria-label="Rotate satellite left">←</button>
           <button type="button" onClick={() => rotate(0.25)} aria-label="Rotate satellite right">→</button>
@@ -293,14 +254,6 @@ export default function SatelliteScene() {
           </button>
         </div>
       </div>
-      <div className="satellite-readout" aria-live="polite">
-        <div>
-          <span className="eyebrow">SELECTED / {active.index}</span>
-          <h3>{active.heading}</h3>
-        </div>
-        <p>{active.copy}</p>
-      </div>
-      <p className="satellite-disclaimer">ASCII projection from 3D points, not a model of any specific spacecraft. Yaw: {Math.round(angles.yaw * 180 / Math.PI)}°.</p>
     </div>
   );
 }
