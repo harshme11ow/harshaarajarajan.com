@@ -11,7 +11,7 @@ import { journal } from '../data/journal.js';
   <main>
     <section class="home-hero wrap">
       <div class="home-copy enter">
-        <span class="eyebrow">PERSONAL ARCHIVE</span>
+        <span class="eyebrow">Personal Archive - V.0.1</span>
         <h1>Making things.<br/><em>Figuring things out.</em></h1>
         <p class="hero-intro">I'm Harshaa—an electrical engineering student drawn to satellites, electric vehicles, embedded systems, and occasionally strange ideas that turn into projects.</p>
         <div class="hero-buttons"><a class="button button-primary" href="/projects">Explore the work <span>↗</span></a><a class="text-link" href="/about">A little about me <span>↗</span></a></div>
@@ -42,10 +42,11 @@ import { journal } from '../data/journal.js';
 
   .home-copy > .eyebrow::before {
     content: '';
-    width: 18px;
-    height: 1px;
-    background: var(--cyan);
-    opacity: .65;
+    flex: 0 0 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9cdecb;
+    box-shadow: 0 0 0 2px rgba(156, 222, 203, .15), 0 0 10px rgba(156, 222, 203, .45);
   }
 
   .home-visual {

@@ -100,7 +100,7 @@ export default function SiteNav({ currentPath = "/" }) {
   return (
     <header className="nav-shell wrap">
       <a href="/" className="nav-brand" aria-label="Harshaa Rajarajan homepage">
-        <span className="nav-monogram">H<span className="nav-slash">/</span>R</span>
+        <span className="brand-mark" aria-hidden="true">H<span>/</span>R</span>
         <span className="nav-wordmark">Harshaa <span>Rajarajan</span></span>
       </a>
       <nav className="nav-scroller" aria-label="Main navigation">
@@ -138,7 +138,7 @@ export default function SiteNav({ currentPath = "/" }) {
           ))}
         </div>
       </nav>
-      <span className="nav-descriptor">Engineering &amp; creative work</span>
+      <span className="nav-descriptor">Est. 2026</span>
     </header>
   );
 }

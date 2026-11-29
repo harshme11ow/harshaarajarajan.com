@@ -28,9 +28,33 @@ const path = Astro.url.pathname;
       <SiteNav client:load currentPath={path} transition:persist />
       <slot />
       <footer class="global-footer wrap">
-        <span><span class="footer-mark">H/R</span> &nbsp; HARSHAA'S ORIGINALS</span>
+        <span class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">H<span>/</span>R</span>
+          HARSHAA'S ORIGINALS
+        </span>
         <span><a href="/connect">LET'S CONNECT ↗</a></span>
       </footer>
     </div>
+    <div class="route-arc" aria-hidden="true"></div>
+    <script>
+      document.addEventListener('astro:before-swap', (event) => {
+        // Let the route effect handle client-side arrivals on the homepage.
+        event.newDocument.documentElement.dataset.routeArrival = '';
+        if (event.from.pathname === event.to.pathname) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const arc = event.newDocument.querySelector<HTMLElement>('.route-arc');
+        if (!arc) return;
+
+        const clearArc = () => { delete arc.dataset.active; };
+        if (typeof document.startViewTransition === 'function') {
+          arc.dataset.active = 'snapshot';
+          void event.viewTransition.finished.then(clearArc, clearArc);
+        } else {
+          arc.dataset.active = 'live';
+          arc.addEventListener('animationend', clearArc, { once: true });
+        }
+      });
+    </script>
   </body>
 </html>

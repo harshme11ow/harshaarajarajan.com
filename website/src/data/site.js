@@ -13,10 +13,10 @@ export const site = {
 
 export const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
+  { label: "Projects", href: "/projects" },
   { label: "CV", href: "/cv" },
-  { label: "Journal", href: "/journal" },
   { label: "Originals", href: "/originals" },
+  { label: "Journal", href: "/journal" },
   { label: "Connect", href: "/connect" },
 ];
