@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { intersectShell, textureGlyph } from "../lib/asciiProjection.js";
 
 const COLUMNS = 48;
 const ROWS = 42;
@@ -28,40 +29,6 @@ const parts = [
   { kind: "hinge", centerY: 0, centerZ: 0.04, tilt: 0, size: [1.17, 0.19, 0.24] },
 ].map(part => ({ ...part, cos: Math.cos(part.tilt), sin: Math.sin(part.tilt) }));
 const keypad = parts.find(part => part.kind === "keys");
-
-// Intersect a view ray with a shell in its local coordinates.
-function intersectShell(origin, direction, size) {
-  let entry = -Infinity;
-  let exit = Infinity;
-  let face = 0;
-
-  for (let axis = 0; axis < 3; axis++) {
-    const extent = size[axis];
-    const speed = direction[axis];
-    if (Math.abs(speed) < 1e-6) {
-      if (Math.abs(origin[axis]) > extent) return;
-      continue;
-    }
-
-    const a = (-extent - origin[axis]) / speed;
-    const b = (extent - origin[axis]) / speed;
-    entry = Math.max(entry, Math.min(a, b));
-    const far = Math.max(a, b);
-    if (far < exit) {
-      exit = far;
-      face = axis;
-    }
-    if (entry > exit) return;
-  }
-
-  return { depth: exit, face };
-}
-
-function textureGlyph(texture, x, y, halfWidth, height) {
-  const row = Math.floor((0.5 - y / height) * texture.length);
-  const column = Math.floor((0.5 + x / (2 * halfWidth)) * texture[0].length);
-  return texture[row]?.[column] ?? " ";
-}
 
 function keypadGlyph(x, y) {
   if (y > 0.41) {

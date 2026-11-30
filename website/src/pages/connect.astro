@@ -22,7 +22,6 @@ const contacts = [
   { label: 'LINKEDIN', value: 'Professional updates & connections', href: profileLink(site.linkedin)?.href },
   { label: 'GITHUB', value: profileHandle(github, 'Code and experiments'), href: github?.href },
   { label: 'INSTAGRAM', value: profileHandle(instagram, 'Photos and videos'), href: instagram?.href },
-  { label: 'EMAIL', value: site.email || 'Say hello directly', href: site.email ? `mailto:${site.email}` : '' },
 ];
 ---
 <BaseLayout title="Connect — Harshaa's Originals">
@@ -40,15 +39,15 @@ const contacts = [
       <div class="connect-intro">
         <span class="eyebrow">{copy.statusLabel}</span>
         <div class="connect-status"><span class="status-led"></span> {copy.status}</div>
-        <p>{copy.note}</p>
+        {copy.note && <p>{copy.note}</p>}
       </div>
       <div class="contact-list">
         {contacts.map((contact, i) => contact.href ? (
           <a
             href={contact.href}
             class="contact-row"
-            target={contact.href.startsWith('mailto:') ? undefined : '_blank'}
-            rel={contact.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <span class="contact-no">0{i+1}</span>
             <div><strong>{contact.label}</strong><p>{contact.value}</p></div>

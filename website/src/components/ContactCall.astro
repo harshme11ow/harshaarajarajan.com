@@ -1,16 +1,12 @@
 ---
-const phoneTop = ` .--------.
- |   --   |
- | .----. |
- | |`;
-const phoneBottom = `| |
- | '----' |
- |   __   |
- '--------'`;
+import { CALLER_YAW, RECEIVER_YAW, renderSmartphone } from '../lib/smartphoneAscii.js';
 ---
 
 <contact-call aria-hidden="true">
-  <pre class="call-phone">{phoneTop}<span class="call-screen call-screen--caller">DIAL</span>{phoneBottom}</pre>
+  <div class="call-phone">
+    <pre class="call-frame" data-call-device="caller">{renderSmartphone(CALLER_YAW)}</pre>
+    <span class="call-screen call-screen--caller">DIAL</span>
+  </div>
   <span class="call-link">
     <span class="call-relay">{'\\|/'}</span>
     <span class="call-path">
@@ -20,7 +16,10 @@ const phoneBottom = `| |
     </span>
     <span class="call-relay">{'/|\\'}</span>
   </span>
-  <pre class="call-phone">{phoneTop}<span class="call-screen call-screen--receiver">RING</span>{phoneBottom}</pre>
+  <div class="call-phone">
+    <pre class="call-frame" data-call-device="receiver">{renderSmartphone(RECEIVER_YAW)}</pre>
+    <span class="call-screen call-screen--receiver">RING</span>
+  </div>
 </contact-call>
 
 <style>
@@ -31,12 +30,29 @@ const phoneBottom = `| |
     align-items: center;
     gap: .6em;
     color: var(--blue);
-    font: 500 clamp(9px, 1.25vw, 13px)/1.25 var(--mono);
+    font: 500 clamp(6px, .8vw, 8px)/1.12 var(--mono);
   }
 
   .call-phone {
+    position: relative;
+    background: radial-gradient(ellipse closest-side at 50% 48%, rgba(68, 144, 180, .3), rgba(68, 144, 180, .12) 68%, transparent);
+    text-shadow: 0 0 6px rgba(134, 201, 219, .38);
+  }
+
+  .call-frame {
     margin: 0;
     font: inherit;
+    color: inherit;
+    white-space: pre;
+  }
+
+  .call-screen {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    letter-spacing: .12em;
+    font-weight: 600;
   }
 
   .call-screen,
@@ -73,6 +89,14 @@ const phoneBottom = `| |
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    contact-call[data-in-view] .call-phone {
+      animation: call-phone-float 5.6s ease-in-out infinite;
+    }
+
+    contact-call[data-in-view] .call-phone:last-child {
+      animation-delay: -850ms;
+    }
+
     contact-call[data-in-view] .call-pulse--setup {
       inset-inline-start: 0;
       animation: send-call var(--call-cycle) linear infinite;
@@ -89,6 +113,11 @@ const phoneBottom = `| |
 
     contact-call[data-in-view] .call-screen--receiver {
       animation: receive-call var(--call-cycle) ease infinite;
+    }
+
+    @keyframes call-phone-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
     @keyframes send-call {
@@ -120,21 +149,63 @@ const phoneBottom = `| |
 </style>
 
 <script>
+  import { CALLER_YAW, RECEIVER_YAW, renderSmartphone } from '../lib/smartphoneAscii.js';
+
   class ContactCall extends HTMLElement {
     observer?: IntersectionObserver;
+    motion?: MediaQueryList;
+    timer?: number;
 
     connectedCallback() {
       if (!('IntersectionObserver' in window)) return;
 
+      this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.motion.addEventListener('change', this.syncMotion);
+
       this.observer = new IntersectionObserver(([entry]) => {
         this.toggleAttribute('data-in-view', entry.intersectionRatio >= 0.5);
+        this.syncMotion();
       }, { threshold: 0.5 });
       this.observer.observe(this);
     }
 
     disconnectedCallback() {
       this.observer?.disconnect();
+      this.motion?.removeEventListener('change', this.syncMotion);
+      this.stopMotion();
     }
+
+    stopMotion() {
+      window.clearInterval(this.timer);
+      this.timer = undefined;
+    }
+
+    syncMotion = () => {
+      const caller = this.querySelector('[data-call-device="caller"]');
+      const receiver = this.querySelector('[data-call-device="receiver"]');
+      if (!caller || !receiver) return;
+
+      if (this.motion?.matches) {
+        this.stopMotion();
+        caller.textContent = renderSmartphone(CALLER_YAW);
+        receiver.textContent = renderSmartphone(RECEIVER_YAW);
+        return;
+      }
+
+      if (!this.hasAttribute('data-in-view')) {
+        this.stopMotion();
+        return;
+      }
+      if (this.timer !== undefined) return;
+
+      let phase = 0;
+      this.timer = window.setInterval(() => {
+        if (document.hidden) return;
+        phase = (phase + 0.09) % (2 * Math.PI);
+        caller.textContent = renderSmartphone(CALLER_YAW + 0.16 * Math.sin(phase));
+        receiver.textContent = renderSmartphone(RECEIVER_YAW - 0.16 * Math.sin(phase + 0.6));
+      }, 80);
+    };
   }
 
   if (!customElements.get('contact-call')) {

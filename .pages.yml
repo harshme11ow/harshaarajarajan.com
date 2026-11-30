@@ -67,7 +67,6 @@ content:
         label: Contact details
         type: object
         fields:
-          - { name: email, label: Email address, type: string }
           - { name: github, label: GitHub profile URL, type: string }
           - { name: instagram, label: Instagram profile URL, type: string }
           - { name: linkedin, label: LinkedIn profile URL, type: string }
