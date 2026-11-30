@@ -1,12 +1,11 @@
+import connect from "./content/connect.json";
+
 export const site = {
   name: "Harshaa Rajarajan",
   wordmark: "HARSHAA'S ORIGINALS",
   shortBio: "An electrical engineering student building things in hardware, software, and everything in between.",
   tagline: "Curiosity, engineered.",
-  email: "harshaa.rajarajan@gmail.com",
-  github: "https://github.com/harshme11ow",
-  instagram: "https://www.instagram.com/harshme1low/",
-  linkedin: "https://www.linkedin.com/in/harshaa-rajarajan/",
+  ...connect.links,
   // Put your approved PDF in public/resume.pdf, then change this to '/resume.pdf'.
   resumePath: "",
 };

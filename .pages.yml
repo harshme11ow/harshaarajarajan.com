@@ -1,0 +1,73 @@
+content:
+  - name: home
+    label: Home
+    type: file
+    path: website/src/data/content/home.json
+    format: json
+    operations: false
+    fields:
+      - { name: archiveLabel, label: Archive label, type: string, required: true }
+      - { name: headline, label: Headline first line, type: string, required: true }
+      - { name: headlineAccent, label: Headline second line, type: string, required: true }
+      - { name: intro, label: Introduction, type: text, required: true }
+      - { name: projectsLink, label: Hero projects button, type: string, required: true }
+      - { name: aboutLink, label: Hero about link, type: string, required: true }
+      - { name: projectsLabel, label: Projects section label, type: string }
+      - { name: projectsTitle, label: Projects heading, type: string, required: true }
+      - { name: projectsArchiveLink, label: Projects archive link, type: string, required: true }
+      - { name: aboutTitle, label: About heading first line, type: string, required: true }
+      - { name: aboutAccent, label: About heading second line, type: string, required: true }
+      - { name: aboutBody, label: About summary, type: text }
+      - { name: aboutMoreLink, label: About section link, type: string, required: true }
+      - { name: journalTitle, label: Journal heading, type: string, required: true }
+      - { name: journalLink, label: Journal link, type: string, required: true }
+      - { name: journalNote, label: Journal note, type: text }
+      - { name: originalsTitle, label: Originals heading, type: string, required: true }
+      - { name: originalsAccent, label: Originals heading accent, type: string }
+      - { name: originalsBody, label: Originals summary, type: text }
+      - { name: originalsLink, label: Originals link, type: string, required: true }
+      - { name: contactTitle, label: Contact heading first line, type: string, required: true }
+      - { name: contactAccent, label: Contact heading second line, type: string, required: true }
+      - { name: contactLink, label: Contact button, type: string, required: true }
+  - name: about
+    label: About
+    type: file
+    path: website/src/data/content/about.json
+    format: json
+    operations: false
+    fields:
+      - { name: headline, label: Headline first line, type: string, required: true }
+      - { name: headlineAccent, label: Headline second line, type: string, required: true }
+      - { name: intro, label: Introduction, type: text, required: true }
+      - { name: bioTitle, label: Bio heading, type: string, required: true }
+      - { name: bio, label: Bio paragraphs, type: text, list: true, required: true }
+      - { name: contactLink, label: Contact button, type: string, required: true }
+      - { name: themesTitle, label: Themes heading, type: string, required: true }
+      - name: themes
+        label: Themes
+        type: object
+        list: true
+        required: true
+        fields:
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: body, label: Description, type: text, required: true }
+  - name: connect
+    label: Connect
+    type: file
+    path: website/src/data/content/connect.json
+    format: json
+    operations: false
+    fields:
+      - { name: headline, label: Headline, type: string, required: true, description: The site adds the final period. }
+      - { name: intro, label: Introduction, type: text, required: true }
+      - { name: statusLabel, label: Status label, type: string, required: true }
+      - { name: status, label: Status message, type: string, required: true }
+      - { name: note, label: Contact note, type: text }
+      - name: links
+        label: Contact details
+        type: object
+        fields:
+          - { name: email, label: Email address, type: string }
+          - { name: github, label: GitHub profile URL, type: string }
+          - { name: instagram, label: Instagram profile URL, type: string }
+          - { name: linkedin, label: LinkedIn profile URL, type: string }

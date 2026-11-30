@@ -2,12 +2,26 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhoneScene from '../components/PhoneScene.jsx';
 import { site } from '../data/site.js';
+import copy from '../data/content/connect.json';
 
-const profileHandle = (url) => `@${url.split('/').filter(Boolean).at(-1)}`;
+const profileLink = (value) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+};
+const profileHandle = (url, fallback) => {
+  const handle = url?.pathname.split('/').filter(Boolean).at(-1);
+  return handle ? `@${handle}` : fallback;
+};
+const github = profileLink(site.github);
+const instagram = profileLink(site.instagram);
 const contacts = [
-  { label: 'LINKEDIN', value: 'Professional updates & connections', href: site.linkedin },
-  { label: 'GITHUB', value: site.github ? profileHandle(site.github) : 'Code and experiments', href: site.github },
-  { label: 'INSTAGRAM', value: site.instagram ? profileHandle(site.instagram) : 'Photos and videos', href: site.instagram },
+  { label: 'LINKEDIN', value: 'Professional updates & connections', href: profileLink(site.linkedin)?.href },
+  { label: 'GITHUB', value: profileHandle(github, 'Code and experiments'), href: github?.href },
+  { label: 'INSTAGRAM', value: profileHandle(instagram, 'Photos and videos'), href: instagram?.href },
   { label: 'EMAIL', value: site.email || 'Say hello directly', href: site.email ? `mailto:${site.email}` : '' },
 ];
 ---
@@ -15,8 +29,8 @@ const contacts = [
   <main class="wrap page-main">
     <section class="connect-hero" aria-labelledby="connect-title">
       <div class="page-heading enter">
-        <h1 id="connect-title">Let's connect<span class="period">.</span></h1>
-        <p>I'm always interested in good questions, ambitious engineering projects, and conversations with people who like making things.</p>
+        <h1 id="connect-title">{copy.headline}<span class="period">.</span></h1>
+        <p>{copy.intro}</p>
       </div>
       <div class="connect-phone enter enter-delay">
         <PhoneScene client:visible />
@@ -24,9 +38,9 @@ const contacts = [
     </section>
     <div class="connect-layout">
       <div class="connect-intro">
-        <span class="eyebrow">CURRENT STATUS</span>
-        <div class="connect-status"><span class="status-led"></span> OPEN TO CONVERSATION</div>
-        <p>Email is the best way to reach me directly.</p>
+        <span class="eyebrow">{copy.statusLabel}</span>
+        <div class="connect-status"><span class="status-led"></span> {copy.status}</div>
+        <p>{copy.note}</p>
       </div>
       <div class="contact-list">
         {contacts.map((contact, i) => contact.href ? (
@@ -43,7 +57,7 @@ const contacts = [
         ) : (
           <div class="contact-row contact-disabled">
             <span class="contact-no">0{i+1}</span>
-            <div><strong>{contact.label}</strong><p>{contact.value} · Add link in site.js</p></div>
+            <div><strong>{contact.label}</strong><p>{contact.value} · Link unavailable</p></div>
             <span>—</span>
           </div>
         ))}
