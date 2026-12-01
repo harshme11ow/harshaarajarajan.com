@@ -17,6 +17,7 @@ export const navLinks = [
   { label: "CV", href: "/cv" },
   { label: "Originals", href: "/originals" },
   { label: "Journal", href: "/journal" },
+  { label: "Services", href: "/services" },
   { label: "Connect", href: "/connect" },
   { label: "Experimentation", href: "/experimentation" },
 ];

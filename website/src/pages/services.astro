@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site.js';
+import copy from '../data/content/services.json';
+
+const channels = [
+  { label: 'LinkedIn', href: site.linkedin },
+  { label: 'Instagram', href: site.instagram },
+].filter(({ href }) => href?.startsWith('https://'));
+---
+<BaseLayout title={`${copy.headline} ${copy.headlineAccent} | ${site.name}`} description={copy.intro}>
+  <main class="wrap page-main services-page">
+    <header class="services-hero">
+      <div class="services-heading">
+        <h1>{copy.headline}<br /><em>{copy.headlineAccent}<span class="period">.</span></em></h1>
+        <p>{copy.intro}</p>
+        <a class="button button-primary" href="#tutoring-contact">{copy.contactTitle} <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="services-session">
+        <h2>{copy.sessionTitle}</h2>
+        <p>{copy.sessionBody}</p>
+      </div>
+    </header>
+
+    <section class="services-section" aria-labelledby="tutoring-skills">
+      <h2 id="tutoring-skills">{copy.skillsTitle}</h2>
+      <div class="services-skills">
+        {copy.skills.map(({ title, body }) => (
+          <article>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="services-section" aria-labelledby="speaking-experience">
+      <h2 id="speaking-experience">{copy.experienceTitle}</h2>
+      <div class="services-experience">
+        {copy.experience.map(({ title, body, photo, alt }) => (
+          <article>
+            {photo ? (
+              <img class="services-photo" src={photo} alt={alt ?? ''} loading="lazy" decoding="async" />
+            ) : (
+              <div class="services-photo services-photo-placeholder" aria-hidden="true">Photo to come</div>
+            )}
+            <div class="services-story">
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="services-section services-contact" id="tutoring-contact" aria-labelledby="tutoring-contact-title">
+      <div>
+        <h2 id="tutoring-contact-title">{copy.contactTitle}</h2>
+        <p>{copy.contactBody}</p>
+      </div>
+      <div class="services-contact-links">
+        {channels.map(({ label, href }, index) => (
+          <a class:list={['button', index === 0 ? 'button-primary' : 'button-outline']} href={href} target="_blank" rel="noopener noreferrer">
+            Message on {label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+        {channels.length === 0 && <a class="button button-primary" href="/connect">Contact options <span aria-hidden="true">↗</span></a>}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .services-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(28px, 5vw, 76px);
+  }
+
+  .services-heading h1 {
+    margin-bottom: 21px;
+    font-size: clamp(40px, 6.75vw, 96px);
+    letter-spacing: -.07em;
+    line-height: 1.02;
+  }
+
+  .services-heading p {
+    max-width: 61ch;
+    margin-bottom: 26px;
+    font-size: clamp(16px, 1.5vw, 19px);
+    line-height: 1.75;
+  }
+
+  .services-session {
+    padding: 18px 0 18px 24px;
+    border-inline-start: 1px solid var(--line-strong);
+  }
+
+  .services-session h2 {
+    margin-bottom: 10px;
+    font-size: 24px;
+    letter-spacing: -.035em;
+  }
+
+  .services-session p, .services-section p { margin-bottom: 0; }
+
+  .services-section { margin-top: clamp(52px, 8vw, 104px); }
+
+  .services-section h2 {
+    margin-bottom: 24px;
+    font-size: clamp(30px, 4vw, 52px);
+  }
+
+  .services-section h3 {
+    margin-bottom: 9px;
+    font-size: clamp(19px, 2vw, 24px);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+  }
+
+  .services-skills, .services-experience {
+    display: grid;
+    gap: 20px;
+  }
+
+  .services-skills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .services-experience { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .services-skills article {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 17px;
+  }
+
+  .services-experience article {
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+
+  .services-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .services-photo-placeholder {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 18%, var(--surface), var(--bg) 100%);
+    color: var(--muted);
+    font: 500 11px var(--mono);
+  }
+
+  .services-story { padding: clamp(16px, 2vw, 25px); }
+
+  .services-contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: clamp(22px, 4vw, 52px);
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(135deg, var(--surface), var(--bg-2));
+    scroll-margin-top: 24px;
+  }
+
+  .services-contact h2 { margin-bottom: 12px; }
+  .services-contact p { max-width: 58ch; }
+  .services-contact-links { display: grid; gap: 10px; }
+
+  @media (max-width: 900px) {
+    .services-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 700px) {
+    .services-hero, .services-experience, .services-contact { grid-template-columns: 1fr; }
+    .services-contact-links { justify-self: start; }
+  }
+
+  @media (max-width: 430px) {
+    .services-skills { grid-template-columns: 1fr; }
+    .services-contact-links { justify-self: stretch; }
+    .services-contact-links .button { gap: 12px; }
+  }
+</style>

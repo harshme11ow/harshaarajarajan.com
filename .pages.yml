@@ -51,6 +51,40 @@ content:
         fields:
           - { name: title, label: Heading, type: string, required: true }
           - { name: body, label: Description, type: text, required: true }
+  - name: services
+    label: Services
+    type: file
+    path: website/src/data/content/services.json
+    format: json
+    operations: false
+    fields:
+      - { name: headline, label: Headline first line, type: string, required: true }
+      - { name: headlineAccent, label: Headline second line, type: string, required: true }
+      - { name: intro, label: Introduction, type: text, required: true }
+      - { name: sessionTitle, label: Session heading, type: string, required: true }
+      - { name: sessionBody, label: Session description, type: text, required: true }
+      - { name: skillsTitle, label: Skills heading, type: string, required: true }
+      - name: skills
+        label: Skills
+        type: object
+        list: true
+        required: true
+        fields:
+          - { name: title, label: Skill, type: string, required: true }
+          - { name: body, label: Description, type: text, required: true }
+      - { name: experienceTitle, label: Experience heading, type: string, required: true }
+      - name: experience
+        label: Speaking and teaching experience
+        type: object
+        list: true
+        required: true
+        fields:
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: body, label: Description, type: text, required: true }
+          - { name: photo, label: Photo path, type: string, description: Add the image to website/public and enter its site path starting with a slash. }
+          - { name: alt, label: Photo description for screen readers, type: string }
+      - { name: contactTitle, label: Contact heading, type: string, required: true }
+      - { name: contactBody, label: Contact instructions, type: text, required: true }
   - name: connect
     label: Connect
     type: file

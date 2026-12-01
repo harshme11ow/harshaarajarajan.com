@@ -1,0 +1,49 @@
+{
+  "headline": "Public speaking",
+  "headlineAccent": "tutoring",
+  "intro": "I work with students ages 13–18 to help them organize their ideas, speak clearly, and feel more prepared in front of an audience. We can work on a class presentation, prepare for a competition, or build speaking skills from the ground up.",
+  "sessionTitle": "How tutoring works",
+  "sessionBody": "We start with a speech or a short exercise tailored to your goal. You’ll get specific feedback on what’s working and what to change, then try it again so you can feel the difference.",
+  "skillsTitle": "What we can work on",
+  "skills": [
+    {
+      "title": "Speech structure",
+      "body": "Find your main point and build an opening, transitions, and a closing that help your audience follow it."
+    },
+    {
+      "title": "Vocal delivery",
+      "body": "Use pacing, pauses, emphasis, and projection to make your ideas easier to hear and remember."
+    },
+    {
+      "title": "Body language",
+      "body": "Practice eye contact, posture, and gestures that feel natural and support what you’re saying."
+    },
+    {
+      "title": "Impromptu speaking",
+      "body": "Learn to organize a response on the spot and keep your composure when the questions are unexpected."
+    }
+  ],
+  "experienceTitle": "Speaking and teaching experience",
+  "experience": [
+    {
+      "title": "State and national speaking titles",
+      "body": "I won three public speaking championships in New Jersey and a national championship in Sacramento, California.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "title": "Mock trial in Georgia",
+      "body": "I set a Georgia state record for the most mock trial witness awards by a first-year competitor. The witness role calls for clear, composed answers under questioning.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "title": "Teaching with Best Delegate",
+      "body": "As a Diplomacy Fellow, I led Model United Nations exercises and gave students individual feedback on public speaking, negotiation, and diplomacy.",
+      "photo": "",
+      "alt": ""
+    }
+  ],
+  "contactTitle": "Ask about tutoring",
+  "contactBody": "Students and families are welcome to reach out about tutoring or public speaking advice. Tell me what you’re working on and, if you have an upcoming speech or presentation, when it’s scheduled."
+}
