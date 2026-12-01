@@ -272,12 +272,20 @@ em { font-style: normal; color: var(--blue); }
   .route-arc[data-active] {
     display: block;
     position: fixed;
-    top: clamp(114px, 25vh, 210px);
+    top: 8px;
     inset-inline: 0;
     z-index: 11;
     height: 24px;
     filter: drop-shadow(0 0 5px rgba(104, 204, 238, .65));
     pointer-events: none;
+  }
+
+  @media (max-width: 700px) {
+    .route-arc[data-active] {
+      top: 1px;
+      height: clamp(8px, 2.5vw, 12px);
+      filter: drop-shadow(0 0 3px rgba(104, 204, 238, .65));
+    }
   }
 
   .route-arc::before,
