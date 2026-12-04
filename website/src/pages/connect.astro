@@ -79,7 +79,7 @@ const contacts = [
     display: grid;
     justify-items: center;
     margin: 0;
-    background: radial-gradient(ellipse closest-side at 50% 45%, rgba(51, 116, 147, .2), rgba(51, 116, 147, .09) 48%, transparent 100%);
+    background: radial-gradient(ellipse closest-side at 50% 45%, color-mix(in srgb, var(--blue) 15%, transparent), color-mix(in srgb, var(--blue) 7%, transparent) 48%, transparent 100%);
   }
 
   .connect-phone :global(.phone-render) {
@@ -106,11 +106,11 @@ const contacts = [
     font: 600 clamp(4px, .42vw, 5.6px)/1 var(--mono);
     letter-spacing: 0;
     white-space: pre;
-    text-shadow: 0 0 5px rgba(134, 201, 219, .22);
+    text-shadow: 0 0 5px color-mix(in srgb, var(--blue) 22%, transparent);
   }
 
   .connect-phone :global(.phone-rays) {
-    color: var(--cyan);
+    color: var(--blue);
     opacity: .43;
     pointer-events: none;
   }

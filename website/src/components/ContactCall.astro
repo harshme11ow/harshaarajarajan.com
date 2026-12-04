@@ -35,8 +35,8 @@ import { CALLER_YAW, RECEIVER_YAW, renderSmartphone } from '../lib/smartphoneAsc
 
   .call-phone {
     position: relative;
-    background: radial-gradient(ellipse closest-side at 50% 48%, rgba(68, 144, 180, .3), rgba(68, 144, 180, .12) 68%, transparent);
-    text-shadow: 0 0 6px rgba(134, 201, 219, .38);
+    background: radial-gradient(ellipse closest-side at 50% 48%, color-mix(in srgb, var(--blue) 28%, transparent), color-mix(in srgb, var(--blue) 12%, transparent) 68%, transparent);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--blue) 38%, transparent);
   }
 
   .call-frame {
@@ -57,7 +57,7 @@ import { CALLER_YAW, RECEIVER_YAW, renderSmartphone } from '../lib/smartphoneAsc
 
   .call-screen,
   .call-pulse {
-    color: var(--cyan);
+    color: color-mix(in srgb, var(--blue) 65%, var(--ink));
   }
 
   .call-link {
@@ -142,7 +142,7 @@ import { CALLER_YAW, RECEIVER_YAW, renderSmartphone } from '../lib/smartphoneAsc
 
     @keyframes receive-call {
       0%, 38%, 100% { opacity: .4; text-shadow: none; }
-      45%, 55% { opacity: 1; text-shadow: 0 0 8px var(--cyan); }
+      45%, 55% { opacity: 1; text-shadow: 0 0 8px var(--blue); }
       86% { opacity: .85; text-shadow: none; }
     }
   }

@@ -85,8 +85,8 @@ import copy from '../data/content/home.json';
     flex: 0 0 7px;
     height: 7px;
     border-radius: 50%;
-    background: #9cdecb;
-    box-shadow: 0 0 0 2px rgba(156, 222, 203, .15), 0 0 10px rgba(156, 222, 203, .45);
+    background: var(--blue);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 15%, transparent), 0 0 10px color-mix(in srgb, var(--blue) 45%, transparent);
   }
 
   .home-visual {
@@ -104,7 +104,7 @@ import copy from '../data/content/home.json';
   .home-visual::before {
     z-index: -1;
     inset: -36% -12px;
-    background: radial-gradient(ellipse at 52% 50%, rgba(61, 139, 182, .29), rgba(30, 89, 126, .14) 49%, transparent 74%);
+    background: radial-gradient(ellipse at 52% 50%, color-mix(in srgb, var(--blue) 24%, transparent), color-mix(in srgb, var(--blue) 9%, transparent) 49%, transparent 74%);
     opacity: .8;
     transition: opacity .25s ease;
   }
@@ -116,7 +116,7 @@ import copy from '../data/content/home.json';
   .home-visual::after {
     inset: 0 1px auto;
     height: 1px;
-    background: linear-gradient(90deg, transparent 8%, rgba(154, 222, 242, .58) 47%, transparent 92%);
+    background: linear-gradient(90deg, transparent 8%, color-mix(in srgb, var(--blue) 58%, transparent) 47%, transparent 92%);
   }
 
   .contact-band-inner {

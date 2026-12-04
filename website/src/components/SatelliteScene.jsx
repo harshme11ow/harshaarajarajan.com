@@ -29,6 +29,34 @@ const WING_DELAY_MS = 65;
 const DEPLOYMENT_MS = PANEL_SWING_MS + (SOLAR_HINGE_COLUMNS.length - 1) * PANEL_DELAY_MS + WING_DELAY_MS;
 const STOWED_ANGLE = 82 * Math.PI / 180;
 
+const POWER_TELEMETRY = [
+  { label: "Solar array output", channel: "array" },
+  { label: "Battery bus", channel: "bus" },
+  { label: "Charge current", channel: "charge" },
+];
+const TELEMETRY_ROW_DELAY_MS = 240;
+const TELEMETRY_SAMPLE_MS = 250;
+
+function samplePowerTelemetry(seconds) {
+  // Small pointing changes vary the angle of the arrays to the Sun.
+  const sunAngle = Math.acos(0.9) + 0.08 * Math.sin(seconds * 0.22) + 0.005 * Math.sin(seconds * 2.1);
+  const solarWatts = 20 * Math.cos(sunAngle);
+  const loadWatts = 6.2 + 0.45 * Math.sin(seconds * 0.51) + 0.07 * Math.sin(seconds * 2.7);
+  const batteryWatts = solarWatts * 0.9 - loadWatts;
+
+  // Terminal voltage for a 7.9 V pack with 80 mΩ of internal resistance.
+  const openCircuitVolts = 7.9;
+  const resistance = 0.08;
+  const busVolts = (openCircuitVolts + Math.sqrt(openCircuitVolts ** 2 + 4 * resistance * batteryWatts)) / 2;
+  const chargeAmps = batteryWatts / busVolts;
+
+  return {
+    array: `${solarWatts.toFixed(2)} W`,
+    bus: `${busVolts.toFixed(2)} V`,
+    charge: `${chargeAmps >= 0 ? "+" : ""}${chargeAmps.toFixed(3)} A`,
+  };
+}
+
 // Keep the deployed grid intact and place the hinges on its existing seams.
 for (const [wing, side] of SOLAR_SIDES.entries()) {
   const near = side * SOLAR_ROOT;
@@ -189,6 +217,8 @@ function renderAscii(cols, rows, yaw, pitch, deploymentElapsed) {
 export default function SatelliteScene() {
   const [paused, setPaused] = useState(false);
   const [screen, setScreen] = useState([]);
+  const [telemetryRows, setTelemetryRows] = useState(0);
+  const [powerReadings, setPowerReadings] = useState(() => samplePowerTelemetry(0));
   const viewport = useRef(null);
   const ascii = useRef(null);
   const size = useRef({ cols: 70, rows: 27 });
@@ -209,7 +239,9 @@ export default function SatelliteScene() {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       reducedRef.current = media.matches;
-      if (media.matches && deploymentElapsed.current < DEPLOYMENT_MS) {
+      if (!media.matches) return;
+      setTelemetryRows(POWER_TELEMETRY.length);
+      if (deploymentElapsed.current < DEPLOYMENT_MS) {
         deploymentElapsed.current = DEPLOYMENT_MS;
         draw();
       }
@@ -218,6 +250,24 @@ export default function SatelliteScene() {
     media.addEventListener?.("change", sync);
     return () => media.removeEventListener?.("change", sync);
   }, [draw]);
+
+  useEffect(() => {
+    if (telemetryRows === 0 || telemetryRows === POWER_TELEMETRY.length) return;
+    const nextRow = window.setTimeout(() => {
+      setTelemetryRows((visible) => Math.min(visible + 1, POWER_TELEMETRY.length));
+    }, TELEMETRY_ROW_DELAY_MS);
+    return () => window.clearTimeout(nextRow);
+  }, [telemetryRows]);
+
+  useEffect(() => {
+    if (telemetryRows !== POWER_TELEMETRY.length) return;
+    const started = performance.now();
+    const sample = window.setInterval(() => {
+      if (document.hidden || reducedRef.current) return;
+      setPowerReadings(samplePowerTelemetry((performance.now() - started) / 1000));
+    }, TELEMETRY_SAMPLE_MS);
+    return () => window.clearInterval(sample);
+  }, [telemetryRows]);
 
   useEffect(() => {
     const measure = () => {
@@ -273,6 +323,7 @@ export default function SatelliteScene() {
         if (lastDeploymentFrame !== null && now - lastDeploymentFrame >= 16) {
           const delta = Math.min(50, now - lastDeploymentFrame);
           deploymentElapsed.current = Math.min(DEPLOYMENT_MS, deploymentElapsed.current + delta);
+          if (deploymentElapsed.current === DEPLOYMENT_MS) setTelemetryRows(1);
           lastDeploymentFrame = now;
           needsDraw = true;
         }
@@ -311,8 +362,25 @@ export default function SatelliteScene() {
   return (
     <div className="satellite-widget ascii-widget" aria-label="Interactive ASCII satellite explorer">
       <div className="satellite-topline">
-        <span>TEXT MODEL / SAT_001</span>
-        <span>3D ASCII RENDER</span>
+        <div className="satellite-identity">
+          <span>TEXT MODEL / SAT_001</span>
+          <span>3D ASCII RENDER</span>
+        </div>
+        <div className="satellite-telemetry" role="group" aria-label="Simulated power telemetry"
+          data-pending={telemetryRows === 0 ? "" : undefined}>
+          <div className="satellite-telemetry-head">
+            <span>Power</span>
+            <span>Simulated</span>
+          </div>
+          <dl>
+            {POWER_TELEMETRY.map(({ label, channel }, index) => (
+              <div key={label} data-pending={index >= telemetryRows ? "" : undefined}>
+                <dt>{label}</dt>
+                <dd>{powerReadings[channel]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
       <div className="satellite-viewport ascii-viewport" ref={viewport}>
         <div className="space-grid" aria-hidden="true" />
