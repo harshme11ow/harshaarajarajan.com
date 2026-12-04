@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // WebGL or additional libraries; the displayed spacecraft consists of text.
 
 const points = [];
-const put = (x, y, z, char, part, priority = 0) => {
-  points.push({ x, y, z, char, part, priority });
+const put = (x, y, z, char, part, priority = 0, panel) => {
+  points.push({ x, y, z, char, part, priority, panel });
 };
 function line(a, b, char, part, step = 0.07, priority = 0.1) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -17,18 +17,33 @@ function line(a, b, char, part, step = 0.07, priority = 0.1) {
   }
 }
 
-// Solar arrays: two shallow, gridded planes on either side of the bus.
-for (const side of [-1, 1]) {
-  const near = side * 1.45;
-  const far = side * 4.75;
-  for (let i = 0; i <= 30; i++) {
+const SOLAR_SIDES = [-1, 1];
+const SOLAR_ROOT = 1.45;
+const SOLAR_TIP = 4.75;
+const SOLAR_SLOPE = 0.025;
+const SOLAR_COLUMNS = 30;
+const SOLAR_HINGE_COLUMNS = [0, 12, 24];
+const PANEL_SWING_MS = 1050;
+const PANEL_DELAY_MS = 95;
+const WING_DELAY_MS = 65;
+const DEPLOYMENT_MS = PANEL_SWING_MS + (SOLAR_HINGE_COLUMNS.length - 1) * PANEL_DELAY_MS + WING_DELAY_MS;
+const STOWED_ANGLE = 82 * Math.PI / 180;
+
+// Keep the deployed grid intact and place the hinges on its existing seams.
+for (const [wing, side] of SOLAR_SIDES.entries()) {
+  const near = side * SOLAR_ROOT;
+  const far = side * SOLAR_TIP;
+  let leaf = 0;
+  for (let i = 0; i <= SOLAR_COLUMNS; i++) {
+    if (i === SOLAR_HINGE_COLUMNS[leaf + 1]) leaf++;
+    const panel = wing * SOLAR_HINGE_COLUMNS.length + leaf;
     for (let j = 0; j <= 18; j++) {
-      const x = near + (far - near) * (i / 30);
+      const x = near + (far - near) * (i / SOLAR_COLUMNS);
       const y = -1.05 + 2.1 * (j / 18);
-      const z = side * 0.08 + Math.abs(x) * 0.025;
-      const border = i === 0 || i === 30 || j === 0 || j === 18;
+      const z = side * 0.08 + Math.abs(x) * SOLAR_SLOPE;
+      const border = i === 0 || i === SOLAR_COLUMNS || j === 0 || j === 18;
       const seam = i % 6 === 0 || j % 6 === 0;
-      put(x, y, z, border ? "#" : seam ? "+" : ":", "power", border ? 0.18 : 0);
+      put(x, y, z, border ? "#" : seam ? "+" : ":", "power", border ? 0.18 : 0, panel);
     }
   }
   line([side * 0.84, 0, 0], [near, 0, 0], "=", "bus", 0.05, 0.3);
@@ -84,7 +99,33 @@ for (let i = 0; i < 80; i++) {
 line([0, 2.09, 0], [0.27, 2.45, 0.08], "/", "comms", 0.045, 0.55);
 put(0.27, 2.45, 0.08, "@", "comms", 0.6);
 
-function renderAscii(cols, rows, yaw, pitch) {
+function solarPanelPoses(elapsed) {
+  const columnWidth = (SOLAR_TIP - SOLAR_ROOT) / SOLAR_COLUMNS;
+  return SOLAR_SIDES.flatMap((side, wing) => {
+    let x = side * SOLAR_ROOT;
+    let z = side * 0.08 + SOLAR_ROOT * SOLAR_SLOPE;
+    return SOLAR_HINGE_COLUMNS.map((start, leaf) => {
+      const end = SOLAR_HINGE_COLUMNS[leaf + 1] ?? SOLAR_COLUMNS;
+      const delay = wing * WING_DELAY_MS + leaf * PANEL_DELAY_MS;
+      const t = Math.max(0, Math.min(1, (elapsed - delay) / PANEL_SWING_MS));
+      const eased = t * t * (3 - 2 * t);
+      const angle = (leaf % 2 === 0 ? -1 : 1) * STOWED_ANGLE * (1 - eased);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const dx = side * (cos - SOLAR_SLOPE * sin);
+      const dz = sin + SOLAR_SLOPE * cos;
+      const pose = { x, z, dx, dz, restX: SOLAR_ROOT + start * columnWidth };
+
+      // Each folding leaf carries the next hinge at its moving outer edge.
+      const width = (end - start) * columnWidth;
+      x += dx * width;
+      z += dz * width;
+      return pose;
+    });
+  });
+}
+
+function renderAscii(cols, rows, yaw, pitch, deploymentElapsed) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill(" "));
   const parts = Array.from({ length: rows }, () => Array(cols).fill("empty"));
   const depth = Array.from({ length: rows }, () => Array(cols).fill(-Infinity));
@@ -92,6 +133,7 @@ function renderAscii(cols, rows, yaw, pitch) {
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
   const scaleX = cols / 11.4;
   const scaleY = rows / 6.7;
+  const panelPoses = deploymentElapsed < DEPLOYMENT_MS ? solarPanelPoses(deploymentElapsed) : null;
 
   // Sparse stars give the scene an archival computer-display feel.
   for (let n = 0; n < 16; n++) {
@@ -102,8 +144,16 @@ function renderAscii(cols, rows, yaw, pitch) {
   }
 
   for (const p of points) {
-    const x1 = p.x * cy + p.z * sy;
-    const z1 = -p.x * sy + p.z * cy;
+    let modelX = p.x;
+    let modelZ = p.z;
+    const panel = panelPoses?.[p.panel];
+    if (panel) {
+      const offset = Math.abs(p.x) - panel.restX;
+      modelX = panel.x + panel.dx * offset;
+      modelZ = panel.z + panel.dz * offset;
+    }
+    const x1 = modelX * cy + modelZ * sy;
+    const z1 = -modelX * sy + modelZ * cy;
     const y1 = p.y * cp - z1 * sp;
     const z2 = p.y * sp + z1 * cp;
     const x = Math.round(cols / 2 + x1 * scaleX);
@@ -144,6 +194,7 @@ export default function SatelliteScene() {
   const size = useRef({ cols: 70, rows: 27 });
   const drag = useRef(null);
   const angleRef = useRef({ yaw: -0.78, pitch: 0.42 });
+  const deploymentElapsed = useRef(0);
   const pausedRef = useRef(paused);
   const reducedRef = useRef(false);
 
@@ -151,16 +202,22 @@ export default function SatelliteScene() {
 
   const draw = useCallback(() => {
     setScreen(renderAscii(size.current.cols, size.current.rows,
-      angleRef.current.yaw, angleRef.current.pitch));
+      angleRef.current.yaw, angleRef.current.pitch, deploymentElapsed.current));
   }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => { reducedRef.current = media.matches; };
+    const sync = () => {
+      reducedRef.current = media.matches;
+      if (media.matches && deploymentElapsed.current < DEPLOYMENT_MS) {
+        deploymentElapsed.current = DEPLOYMENT_MS;
+        draw();
+      }
+    };
     sync();
     media.addEventListener?.("change", sync);
     return () => media.removeEventListener?.("change", sync);
-  }, []);
+  }, [draw]);
 
   useEffect(() => {
     const measure = () => {
@@ -187,18 +244,47 @@ export default function SatelliteScene() {
   useEffect(() => {
     let raf;
     let last = 0;
+    let lastDeploymentFrame = null;
+    let deploymentInView = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      deploymentInView = entry.intersectionRatio >= 0.5;
+    }, { threshold: 0.5 });
+    if (deploymentElapsed.current < DEPLOYMENT_MS && viewport.current) {
+      observer.observe(viewport.current);
+    }
+
     const tick = (now) => {
+      const canAnimate = !reducedRef.current && !document.hidden;
+      let needsDraw = false;
       if (now - last >= 75) {
         last = now;
-        if (!pausedRef.current && !reducedRef.current && !drag.current && !document.hidden) {
+        if (canAnimate && !pausedRef.current && !drag.current) {
           angleRef.current.yaw += 0.005;
-          draw();
+          needsDraw = true;
         }
       }
+      if (canAnimate && deploymentElapsed.current < DEPLOYMENT_MS) {
+        // Wait for the CRT overlay and for the satellite to enter the viewport.
+        if (lastDeploymentFrame === null && deploymentInView &&
+            !document.querySelector("html:not([data-route-arrival]) .home-boot")) {
+          lastDeploymentFrame = now;
+          observer.disconnect();
+        }
+        if (lastDeploymentFrame !== null && now - lastDeploymentFrame >= 16) {
+          const delta = Math.min(50, now - lastDeploymentFrame);
+          deploymentElapsed.current = Math.min(DEPLOYMENT_MS, deploymentElapsed.current + delta);
+          lastDeploymentFrame = now;
+          needsDraw = true;
+        }
+      }
+      if (needsDraw) draw();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
   }, [draw]);
 
   const rotate = (delta) => {
